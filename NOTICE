@@ -1,0 +1,27 @@
+NOTICE: what the MIT License in LICENSE does and doesn't cover
+
+This website is based on sen-3d-resume by Sen Zheng
+(https://github.com/dayinji/sen-3d-resume). The source code is under the MIT License,
+see LICENSE. Sen Zheng's personal content (name, character model, résumé, works, logos
+and images), which that license excludes, has been removed and is not used here.
+
+PERSONAL CONTENT
+  The CV text, project descriptions and other personal details are
+  (c) 2026 Martim Gutierres Silva, all rights reserved. Not covered by MIT.
+
+LOGOS
+  These logos are trademarks of their organisations. They identify places where Martim
+  studied or worked, imply no endorsement, and are not covered by MIT. They also appear
+  as stickers on the 3D head.
+    Universidade Católica Portuguesa, Porto   https://porto.ucp.pt
+    CBQF                                      https://cbqf.esb.ucp.pt
+    INESC TEC                                 https://www.inesctec.pt
+    Fraunhofer Portugal                       https://www.aicos.fraunhofer.pt
+
+THIRD-PARTY ASSETS
+  3D head     Placeholder built on the Human Base Meshes by Blender Studio, CC0
+              https://www.blender.org/download/demo-files/
+  Lighting    web/public/textures/env.hdr, from Poly Haven, CC0
+              https://polyhaven.com
+  Fonts       Mansalva, Cormorant Upright and Chiron GoRound TC, SIL Open Font License 1.1
+              Copyright notices and license text: web/public/fonts/OFL.txt

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 940" stroke-linejoin="round" stroke-linecap="round">
+<path id="h" d="M500 890 C465 855 60 610 60 310 C60 155 170 60 292 60 C392 60 465 115 500 192 C535 115 608 60 708 60 C830 60 940 155 940 310 C940 610 535 855 500 890Z" fill="#ff4b55" stroke="#1d1b3a" stroke-width="36"/>
+<path d="M130 330 C122 220 190 140 285 132" fill="none" stroke="#ffc2c0" stroke-width="34"/>
+<path d="M730 760 C850 650 905 500 903 380" fill="none" stroke="#d42a45" stroke-width="30"/>
+<text x="500" y="318" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="88" fill="#fff" stroke="#1d1b3a" stroke-width="16" paint-order="stroke" textLength="640" lengthAdjust="spacingAndGlyphs">CardioRiskAI</text>
+<g fill="none"><path id="e" d="M150 470 H315 L352 415 L392 470 H440 L492 345 L548 600 L592 470 H650 L690 420 L728 470 H850" stroke="#1d1b3a" stroke-width="54"/>
+<path d="M150 470 H315 L352 415 L392 470 H440 L492 345 L548 600 L592 470 H650 L690 420 L728 470 H850" stroke="#fff" stroke-width="26"/></g>
+<g transform="rotate(-5 500 720)"><path d="M90 660 L20 760 L90 850 H220 V690Z M910 660 L980 760 L910 850 H780 V690Z" fill="#f29f05" stroke="#1d1b3a" stroke-width="28"/>
+<rect x="150" y="610" width="700" height="220" rx="26" fill="#ffd23f" stroke="#1d1b3a" stroke-width="32"/>
+<text x="500" y="788" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="190" fill="#1d1b3a" textLength="580" lengthAdjust="spacingAndGlyphs">20/20</text></g></svg>

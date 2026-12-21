@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+*.log
+*.local
+
+# Private: the PDF CV has a phone number on it
+*.pdf
+
+# Blender backups
+*.blend[0-9]*
+
+# System and editor files
+desktop.ini
+Thumbs.db
+.DS_Store
+.claude/

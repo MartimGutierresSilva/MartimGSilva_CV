@@ -1,0 +1,74 @@
+import type { FocusPoint } from './focusPoints'
+
+export interface ResumeEntry {
+  period: string
+  place: string
+  /** Full name behind an acronym, or the location. */
+  placeNote?: string
+  role: string
+  /** Shown on a white chip; `height` in px evens out wide and square logos. */
+  logo?: { src: string; alt: string; height: number }
+  points: string[]
+}
+
+const logo = (file: string, alt: string, height: number) => ({
+  src: `${import.meta.env.BASE_URL}images/${file}`,
+  alt,
+  height,
+})
+
+// One entry per camera stop, oldest first. Adding or removing an entry means changing
+// FOCUS_POINTS in focusPoints.ts and the glb too.
+export const RESUME: Record<FocusPoint, ResumeEntry> = {
+  'focus-1': {
+    period: '2020 – 2023',
+    place: 'Universidade Católica Portuguesa',
+    placeNote: 'Porto',
+    role: 'B.Sc. in Biomedical Engineering',
+    logo: logo('ucp.png', 'Universidade Católica Portuguesa', 48),
+    points: ['Studied on a full merit scholarship.'],
+  },
+  'focus-2': {
+    period: 'Oct 2021 – Aug 2025',
+    place: 'CBQF',
+    placeNote: 'Centro de Biotecnologia e Química Fina',
+    role: 'AI Researcher',
+    logo: logo('cbqf.svg', 'CBQF', 60),
+    points: [
+      'Combined speech analysis, machine learning and signal processing to detect Alzheimer’s disease, a 5% improvement over the state of the art.',
+      'Taught machine learning to undergraduates as an invited lecturer.',
+    ],
+  },
+  'focus-3': {
+    period: 'Sep 2023 – Sep 2024',
+    place: 'INESC TEC',
+    role: 'AI Research Grant',
+    logo: logo('inesctec.svg', 'INESC TEC', 30),
+    points: [
+      'Researched federated learning for a multimodal model that combines ECG and PCG signals.',
+      'My algorithm and pipeline were clinically implemented at a major Portuguese hospital.',
+    ],
+  },
+  'focus-4': {
+    period: '2023 – 2025',
+    place: 'Universidade Católica Portuguesa',
+    placeNote: 'Porto',
+    role: 'M.Sc. in Biomedical Engineering · 17.4/20',
+    logo: logo('ucp.png', 'Universidade Católica Portuguesa', 48),
+    points: [
+      'Dissertation graded 20/20: CardioRiskAI, a clinical application for rapid and affordable cardiovascular risk assessment using ECG analysis and machine learning.',
+      'My research proposal identified a gap in the literature and led to academic awards, publications and a startup.',
+    ],
+  },
+  'focus-5': {
+    period: 'Sep 2024 – Present',
+    place: 'Fraunhofer Portugal',
+    role: 'AI Researcher',
+    logo: logo('fraunhofer.svg', 'Fraunhofer Portugal', 48),
+    points: [
+      'Building a multimodal ICU foundation model, to be implemented at a major Portuguese hospital.',
+      'Set up a decentralized glaucoma model in a Portuguese hospital with image analysis, generative AI and federated learning.',
+      'Developed a machine learning method that assesses cardiovascular risk from cardiac features.',
+    ],
+  },
+}
