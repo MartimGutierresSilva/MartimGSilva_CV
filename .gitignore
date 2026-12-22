@@ -17,3 +17,12 @@ desktop.ini
 Thumbs.db
 .DS_Store
 .claude/
+
+# Private: personal photos used to model the 3D face
+/*[Pp]hoto*
+*.heic
+*.HEIC
+
+# Face previews from the Blender script
+/previews/
+__pycache__/

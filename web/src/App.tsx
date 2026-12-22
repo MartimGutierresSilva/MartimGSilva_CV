@@ -73,7 +73,7 @@ export default function App() {
   })
   const fogBg = useTransform(worksProgress, [0, 1], ['rgba(8, 11, 18, 0)', 'rgba(8, 11, 18, 0.41)'])
   // Darkens the scene behind the timeline once the hero is gone.
-  const scrimOpacity = useTransform(scrollY, [0, 520], [0, 0.4])
+  const scrimOpacity = useTransform(scrollY, [0, 520], [0, 0.62])
   // Hero-only decoration fades out on scroll.
   const cueOpacity = useTransform(scrollY, [0, 160], [1, 0])
   const heroChromeOpacity = useTransform(scrollY, [0, 280], [1, 0])

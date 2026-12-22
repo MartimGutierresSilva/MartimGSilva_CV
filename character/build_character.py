@@ -1,9 +1,9 @@
-"""Builds web/public/models/me.glb: placeholder bust + stickers + scroll camera.
+"""Builds web/public/models/me.glb: stylised bust + stickers + scroll camera.
 
   blender -b --factory-startup --python character/build_character.py -- \
       --base human_base_meshes_bundle.blend --out web/public/models/me.glb [--preview DIR]
 
-The bust is a neutral PLACEHOLDER made from Blender Studio's CC0 "Human Base Meshes".
+The bust starts from Blender Studio's CC0 "Human Base Meshes"; face.py turns it into the likeness.
 Names the website relies on (see web/src/scene/Scene.tsx):
   CameraAction        camera clip, 24 fps: frame 0 = hero, 50*k = timeline stop k, last = works
   focus-0..5, focus-works   empties the depth of field focuses on
@@ -11,6 +11,7 @@ Names the website relies on (see web/src/scene/Scene.tsx):
 """
 import argparse, glob, math, os, sys
 import bpy, bmesh
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
@@ -18,34 +19,33 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--base", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--preview")
+ap.add_argument("--close", action="store_true", help="only render the face close-ups")
 args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import body as torso
+import face
 
 # ---- Tunables -------------------------------------------------------------
-SKIN, SHIRT, BROW = "#d6a48c", "#23262b", "#3a2a22"
-IRIS, PUPIL, SCLERA = "#5b3a22", "#0c0a0a", "#f3efe8"
-PUPIL_DEG, IRIS_DEG = 12, 26
+SHIRT, SHIRT_WORN = "#161d29", "#46536a"      # cotton colour in the folds and on the ridges
 
 # Stickers: file prefix -> (across, up, size, roll in degrees). across/up are positions on the
 # front of the face in model units (0,0 = middle of the chin line); size = longest side.
 # 01..05 are the timeline stops, in order; the rest are decoration.
 STICKERS = {
-    "01": (0.168, 0.268, 0.145, -6),
-    "02": (0.158, 0.128, 0.150, 14),
-    "03": (-0.168, 0.275, 0.135, 7),
-    "04": (-0.150, 0.130, 0.115, -10),
-    "05": (0.000, 0.645, 0.270, 2),
-    "06": (0.100, 0.755, 0.085, 14),
-    "07": (-0.095, 0.750, 0.105, -12),
-    "08": (0.232, 0.480, 0.065, 16),
-    "09": (-0.232, 0.480, 0.070, -14),
-    "10": (0.000, 0.052, 0.105, -4),
+    "01": (0.158, 0.318, 0.095, -6),
+    "02": (0.140, 0.226, 0.106, 10),
+    "03": (-0.158, 0.320, 0.090, 7),
+    "04": (-0.135, 0.226, 0.078, -10),
+    "05": (0.000, 0.390, 0.126, -2),
 }
+SKIN_LEVEL = 1          # subdivision of the skin
+STICKER_STIFFNESS = 260 # higher = stickers bridge folds more
 FOV_V = 22.9            # vertical field of view, degrees
-HERO = dict(target=(0, 0.22), dist=4.05)      # target = (across, up)
-STOP_DIST = 1.40        # camera distance at the timeline stops
-STOP_YAW = 0.75         # 0 = always frontal, 1 = face the sticker straight on
-STOP_SHIFT = 0.36       # sticker sits this far left of centre (the text is on the right)
+HERO = dict(target=(0, 0.335), dist=4.5)      # target = (across, up)
+STOP_DIST = 0.80        # camera distance at the timeline stops
+PULL_BACK = 0.70        # how far the camera backs off between two stops, so each arrival is a zoom
+STOP_YAW = 0.85         # 0 = always frontal, 1 = face the sticker straight on
 FPS, PER_STOP, WORKS_FRAMES = 24, 50, 100
 # ---------------------------------------------------------------------------
 
@@ -79,7 +79,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.fps = FPS
 
-# 1. Placeholder bust ---------------------------------------------------------
+# 1. Bust ----------------------------------------------------------------------
 BODY, CHIN_Z = "GEO-body_male_stylized", 1.465
 with bpy.data.libraries.load(args.base) as (src, dst):
     dst.objects = [n for n in src.objects if n.startswith(BODY)]
@@ -113,80 +113,80 @@ def bake(o):
     o.data.materials.clear()
 
 
-eyes_m = {o: norm @ to_body @ o.matrix_world for o in eye_src}
+for o in eye_src:
+    bpy.data.objects.remove(o)
 bake(body)
+P0 = np.empty(len(body.data.vertices) * 3)
+body.data.vertices.foreach_get("co", P0)
+body.data.vertices.foreach_set("co", face.sculpt(P0.reshape(-1, 3)).ravel())
 body.name = body.data.name = "man"
 
-bm = bmesh.new()
-bm.from_mesh(body.data)
-geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
-bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, -1.0), plane_no=(0, 0, 1), clear_inner=True)
-bm.to_mesh(body.data)
-bm.free()
+# T-shirt first: its cloth simulation needs a scene without animation
+rng = np.random.default_rng(7)
+shirt, collar = torso.make_shirt()
+torso.worn_colour(shirt.data, *(face.lin(face.rgb(c)) for c in (SHIRT, SHIRT_WORN)), rng)
+
+# Skin: replace the neck, subdivide, give the beard some volume, then paint it
+torso.extend_neck(body.data)
 for poly in body.data.polygons:
     poly.use_smooth = True
-body.data.materials.append(material("skin", SKIN, 0.72))
+sub = body.modifiers.new("smooth", "SUBSURF")
+sub.levels = sub.render_levels = SKIN_LEVEL
+me = bpy.data.meshes.new_from_object(body.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+body.modifiers.clear()
+body.data = me
+me.name = "man"
+co, nor = np.empty(len(me.vertices) * 3), np.empty(len(me.vertices) * 3)
+me.vertices.foreach_get("co", co)
+me.vertices.foreach_get("normal", nor)
+co, nor = co.reshape(-1, 3), nor.reshape(-1, 3)
+d = face.beard_density(*co.T)
+co += nor * (d * 0.004)[:, None]
+me.vertices.foreach_set("co", co.ravel())
+me.update()
 
-# T-shirt: a copy of the torso, cut by a tilted neckline and pushed outwards.
-shirt = link(body.copy())
-shirt.data = body.data.copy()
-shirt.name = shirt.data.name = "shirt"
-bm = bmesh.new()
-bm.from_mesh(shirt.data)
-bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:],
-                       plane_co=(0, 0, -0.10), plane_no=Vector((0, -0.42, 1)).normalized(), clear_outer=True)
-bm.normal_update()
-for v in bm.verts:
-    v.co += v.normal * 0.022
-bm.to_mesh(shirt.data)
-bm.free()
-shirt.data.materials.clear()
-shirt.data.materials.append(material("shirt", SHIRT, 0.85))
-sol = shirt.modifiers.new("thickness", "SOLIDIFY")
-sol.thickness, sol.offset = 0.018, 1
-for o in (body, shirt):
-    sub = o.modifiers.new("smooth", "SUBSURF")
-    sub.levels = sub.render_levels = 1
 
-# Eyes: lathed around the view axis, origin at the eyeball centre so the site can rotate them.
-eyes = []
-mats = [material("sclera", SCLERA, 0.18, 1), material("iris", IRIS, 0.2, 1), material("pupil", PUPIL, 0.12, 1)]
-rings = [0, 6, PUPIL_DEG, IRIS_DEG, 35, 48, 62, 78, 95, 115, 138, 160, 180]
-for side, o in zip("LR", eye_src):
-    m = eyes_m[o]
-    radius = 0.0365 * S
-    me = bpy.data.meshes.new(f"eye_{side}")
-    seg, verts, faces, idx = 48, [], [], []
-    for a in rings:
-        a = math.radians(a)
-        verts += [(radius * math.sin(a) * math.cos(t), -radius * math.cos(a), radius * math.sin(a) * math.sin(t))
-                  for t in (2 * math.pi * k / seg for k in range(seg))]
-    for ri in range(len(rings) - 1):
-        for k in range(seg):
-            a, b = ri * seg + k, ri * seg + (k + 1) % seg
-            faces.append((a, b, b + seg, a + seg))
-            idx.append(2 if rings[ri + 1] <= PUPIL_DEG else 1 if rings[ri + 1] <= IRIS_DEG else 0)
-    me.from_pydata(verts, [], faces)
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    lay = bm.faces.layers.int.new("m")
-    for f, mi in zip(bm.faces, idx):
-        f[lay] = mi
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    for f in bm.faces:
-        f.material_index, f.smooth = f[lay], True
-    bm.to_mesh(me)
-    bm.free()
-    for mt in mats:
-        me.materials.append(mt)
-    bpy.data.objects.remove(o)
-    ball = link(bpy.data.objects.new(f"eye_{side}", me))
-    ball.location = m.translation
-    eyes.append(ball)
+def textured(name, image, rough, coat=0.0):
+    m = material(name, "#ffffff", rough, coat)
+    t = m.node_tree.nodes.new("ShaderNodeTexImage")
+    t.image = image
+    m.node_tree.links.new(t.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+    return m
 
-# Plain brows, so the placeholder does not look like a mannequin.
+
+def add_normal_map(m, name, pixels):
+    nt = m.node_tree
+    tex, bump = nt.nodes.new("ShaderNodeTexImage"), nt.nodes.new("ShaderNodeNormalMap")
+    tex.image = face.to_image(name, pixels)
+    tex.image.colorspace_settings.name = "Non-Color"
+    nt.links.new(tex.outputs["Color"], bump.inputs["Color"])
+    nt.links.new(bump.outputs["Normal"], nt.nodes["Principled BSDF"].inputs["Normal"])
+
+
+def coloured(name, rough):
+    m = material(name, "#ffffff", rough)
+    n = m.node_tree.nodes.new("ShaderNodeVertexColor")
+    n.layer_name = "Col"
+    m.node_tree.links.new(n.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+    return m
+
+
+me.materials.clear()
 bvh = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+lids = face.eye_opening(bvh)
+surface = face.position_map(me, *face.unwrap(me))
+relief, pores, rough = face.skin_relief(surface, rng, lids)
+skin = textured("skin", face.to_image("skin", face.paint(surface, rng, pores, lids)), 0.60)
+add_normal_map(skin, "skin-normal", relief)
+nt = skin.node_tree
+tex, split = nt.nodes.new("ShaderNodeTexImage"), nt.nodes.new("ShaderNodeSeparateColor")
+tex.image = face.to_image("skin-rough", rough)
+tex.image.colorspace_settings.name = "Non-Color"
+nt.links.new(tex.outputs["Color"], split.inputs["Color"])
+nt.links.new(split.outputs["Green"], nt.nodes["Principled BSDF"].inputs["Roughness"])
+# Weak highlights: the fill light casts no shadow, so glossier skin shines inside the lips
+nt.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.28
+me.materials.append(skin)
 
 
 def hit(origin, direction):
@@ -194,27 +194,48 @@ def hit(origin, direction):
     return (loc, nor) if loc else None
 
 
-for side in (-1, 1):
-    cu = bpy.data.curves.new(f"brow{side}", "CURVE")
-    cu.dimensions, cu.bevel_depth, cu.bevel_resolution, cu.resolution_u = "3D", 0.017, 4, 10
-    sp = cu.splines.new("NURBS")
-    pts = [(0.055, 0.530, 0.6), (0.09, 0.552, 1.0), (0.13, 0.562, 0.95), (0.17, 0.552, 0.7), (0.20, 0.530, 0.25)]
-    sp.points.add(len(pts) - 1)
-    for p, (x, z, r) in zip(sp.points, pts):
-        loc, nor = hit(P(side * x, z, 2), Vector((0, 1, 0)))
-        p.co = (*(loc + nor * 0.004), 1)
-        p.radius = r
-    sp.use_endpoint_u = True
-    cu.materials.append(bpy.data.materials.get("brow") or material("brow", BROW, 0.8))
-    cu.use_fill_caps = True
-    link(bpy.data.objects.new(f"brow{side}", cu))
+shirt.data.materials.append(coloured("shirt", 0.92))
+collar.data.materials.append(material("collar", SHIRT, 0.92))
+colour_map, normal_map = face.strand_maps(rng)
+hair_mat = textured("hair", face.to_image("hair", colour_map), 0.60 if face.HAIR_STYLE == "chunky" else 0.48)
+add_normal_map(hair_mat, "hair-normal", normal_map)
+mesh = face.grow_hair(bvh, rng)
+mesh.materials.append(hair_mat)
+link(bpy.data.objects.new("hair", mesh))
+
+# Eyes: origin at the eyeball centre so the site can rotate them
+colour_map, glow = face.eye_texture(rng)
+eye_mat = textured("eyeball", face.to_image("eyeball", colour_map), 0.09, 1)
+nt = eye_mat.node_tree
+tex = nt.nodes.new("ShaderNodeTexImage")
+tex.image = face.to_image("eyeball-glow", glow)
+nt.links.new(tex.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Emission Color"])
+nt.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1
+film_mat = material("lid", "#ffffff", 0.55)
+nt = film_mat.node_tree
+tex = nt.nodes.new("ShaderNodeTexImage")
+tex.image = face.to_image("lid", face.lid_shade())
+nt.links.new(tex.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+nt.links.new(tex.outputs["Alpha"], nt.nodes["Principled BSDF"].inputs["Alpha"])
+lash_mat = material("lash", "#2a1c15", 0.8)
+eyes = []
+for side, tag in ((1, "L"), (-1, "R")):
+    mesh = face.eye_mesh(f"eye_{tag}")
+    mesh.materials.append(eye_mat)
+    ball = link(bpy.data.objects.new(f"eye_{tag}", mesh))
+    ball.location = (face.EYE.x * side, face.EYE.y, face.EYE.z)
+    ball.rotation_euler.z = math.radians(face.REST_YAW * side)
+    eyes.append(ball)
+    for name, data, mat in (("lashline", face.lash_line(bvh, side, lids), lash_mat), ("lashes", face.lashes(bvh, side, lids, rng), lash_mat), ("lid", face.lid_film(side, lids), film_mat)):
+        data.materials.append(mat)
+        link(bpy.data.objects.new(f"{name}_{tag}", data))
 
 # 2. Stickers -----------------------------------------------------------------
 files = {os.path.basename(f)[:2]: f for f in sorted(glob.glob(os.path.join(HERE, "stickers", "*.png")))}
 missing = [k for k in ("01", "02", "03", "04", "05") if k not in files]
 if missing:
     sys.exit(f"missing timeline stickers: {missing}")
-anchors = {}
+anchors, patches = {}, []
 for key, (across, up, size, roll) in STICKERS.items():
     if key not in files:
         continue
@@ -232,17 +253,34 @@ for key, (across, up, size, roll) in STICKERS.items():
     upv = nor.cross(right)
     rot = Matrix.Rotation(math.radians(roll), 3, nor)
     right, upv = rot @ right, rot @ upv
+    # Height of the skin above the sticker's plane, relaxed like paper: it follows the cheek but
+    # bridges folds such as the sides of the nose instead of dropping into them.
     n = 28
+    base = [[loc + right * (i / n - 0.5) * sx + upv * (j / n - 0.5) * sy for i in range(n + 1)] for j in range(n + 1)]
+    H = np.full((n + 1, n + 1), -0.08)
+    for j in range(n + 1):
+        for i in range(n + 1):
+            t = hit(base[j][i] + nor * 0.15, -nor)
+            if t:
+                H[j, i] = max(-0.08, (t[0] - base[j][i]).dot(nor))
+    sheet = H.copy()
+    cell = (sx / n, sy / n)
+    for _ in range(STICKER_STIFFNESS):
+        e = np.pad(sheet, 1, mode="reflect", reflect_type="odd")
+        wx, wy = 1 / cell[0] ** 2, 1 / cell[1] ** 2
+        sheet = np.maximum(H, (wx * (e[1:-1, :-2] + e[1:-1, 2:]) + wy * (e[:-2, 1:-1] + e[2:, 1:-1])) / (2 * (wx + wy)))
+    if key == "05":     # across the nose: an arch like a plaster instead of a sharp fold
+        u = np.linspace(-1, 1, n + 1)
+        peak = sheet[:, n // 2 - 2:n // 2 + 3].max(1)[:, None]
+        edge = (sheet[:, :1] + sheet[:, -1:]) / 2
+        arch = peak + (edge - peak) * (0.93 * np.abs(u) ** 1.6)[None]
+        sheet = np.maximum(sheet, arch)
     me = bpy.data.meshes.new(f"sticker-{key}")
     verts, faces, uvs = [], [], []
     for j in range(n + 1):
         for i in range(n + 1):
-            u, v = i / n, j / n
-            o = loc + right * (u - 0.5) * sx + upv * (v - 0.5) * sy
-            r = hit(o + nor * 0.15, -nor)
-            p = r[0] if r and (r[0] - o).length < 0.13 else o
-            verts.append(p + nor * 0.0045 - loc)
-            uvs.append((u, v))
+            verts.append(base[j][i] + nor * (float(sheet[j, i]) + 0.0035) - loc)
+            uvs.append((i / n, j / n))
     for j in range(n):
         for i in range(n):
             a = j * (n + 1) + i
@@ -253,7 +291,7 @@ for key, (across, up, size, roll) in STICKERS.items():
         uvl.data[lp.index].uv = uvs[lp.vertex_index]
     for poly in me.polygons:
         poly.use_smooth = True
-    m = material(f"sticker-{key}", "#ffffff", 0.42)
+    m = material(f"sticker-{key}", "#ffffff", 0.6)
     nt, b = m.node_tree, m.node_tree.nodes["Principled BSDF"]
     t = nt.nodes.new("ShaderNodeTexImage")
     t.image = img
@@ -263,6 +301,23 @@ for key, (across, up, size, roll) in STICKERS.items():
     ob = link(bpy.data.objects.new(f"sticker-{key}", me))
     ob.location = loc
     anchors[key] = (loc.copy(), nor.copy())
+    patches.append((across, up, math.radians(roll), sx / 2 + 0.004, sy / 2 + 0.004))
+
+
+
+def covered(x, z):
+    """True behind a sticker, so no beard hair pokes through it."""
+    out = np.zeros(len(x), bool)
+    for cx, cz, a, hx, hz in patches:
+        u, v = (x - cx) * math.cos(a) + (z - cz) * math.sin(a), -(x - cx) * math.sin(a) + (z - cz) * math.cos(a)
+        out |= (np.abs(u) < hx) & (np.abs(v) < hz)
+    return out
+
+
+for name, mesh in (("beard", face.grow_beard(body.data, rng, covered)), ("brows", face.grow_brows(body.data, rng))):
+    mesh.materials.append(coloured(name, 0.9))
+    mesh.materials[0].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.05   # no blue glints
+    link(bpy.data.objects.new(name, mesh))
 
 # 3. Focus anchors and scroll camera -------------------------------------------
 stops = [anchors[k] for k in ("01", "02", "03", "04", "05")]
@@ -281,12 +336,11 @@ for i, (loc, _) in enumerate(stops, 1):
 empty("focus-works", nose)
 
 # A key = what is looked at, plus yaw / pitch / distance around it and a sideways shift.
-half = math.tan(math.radians(FOV_V / 2))
 keys = [(0, dict(t=P(*HERO["target"]), yaw=0, pitch=0, d=HERO["dist"], s=0))]
 for i, (loc, nor) in enumerate(stops, 1):
     yaw = math.atan2(nor.x, -nor.y) * STOP_YAW
     pitch = math.asin(max(-1, min(1, nor.z))) * 0.45
-    keys.append((i * PER_STOP, dict(t=loc, yaw=yaw, pitch=pitch, d=STOP_DIST, s=STOP_SHIFT * half * 16 / 9 * STOP_DIST)))
+    keys.append((i * PER_STOP, dict(t=loc, yaw=yaw, pitch=pitch, d=STOP_DIST, s=0)))
 end = len(stops) * PER_STOP + WORKS_FRAMES
 keys.append((end - WORKS_FRAMES // 2, dict(t=nose, yaw=0.25, pitch=0.02, d=2.4, s=0)))
 keys.append((end, dict(t=nose, yaw=-0.12, pitch=0.0, d=1.9, s=0)))
@@ -305,6 +359,8 @@ for f in range(0, end + 1):
     x = (f - keys[k][0]) / span
     x = x * x * (3 - 2 * x)
     g = {n: a[n] * (1 - x) + b[n] * x for n in a}
+    if 0 < k < len(stops):
+        g["d"] += PULL_BACK * math.sin(math.pi * x) ** 2
     away = Vector((math.sin(g["yaw"]) * math.cos(g["pitch"]), -math.cos(g["yaw"]) * math.cos(g["pitch"]), math.sin(g["pitch"])))
     rt = Vector((math.cos(g["yaw"]), math.sin(g["yaw"]), 0))
     cam.location = g["t"] + away * g["d"] + rt * g["s"]
@@ -340,7 +396,18 @@ if args.preview:
         o.location = loc
         o.rotation_euler = (-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
     scene.view_settings.view_transform = "Standard"
-    for f in [k for k, _ in keys]:
+    for tag, yaw, tz, dist in (("a-front", 0, 0.20, 4.15), ("b-left", -38, 0.25, 3.8), ("c-side", 82, 0.25, 3.8), ("d-face", 0, 0.34, 2.0)):
+        c2 = bpy.data.objects.get("close") or link(bpy.data.objects.new("close", cam_data.copy()))
+        a = math.radians(yaw)
+        away = Vector((math.sin(a), -math.cos(a), 0))
+        c2.location, c2.rotation_euler = Vector((0, 0.02, tz)) + away * dist, away.to_track_quat("Z", "Y").to_euler()
+        scene.camera = c2
+        scene.render.resolution_x, scene.render.resolution_y = 760, 760
+        scene.render.filepath = os.path.join(os.path.abspath(args.preview), f"{tag}.png")
+        bpy.ops.render.render(write_still=True)
+    scene.camera = cam
+    scene.render.resolution_x, scene.render.resolution_y = 640, 360
+    for f in [k for k, _ in keys] if not args.close else []:
         scene.frame_set(f)
         scene.render.filepath = os.path.join(os.path.abspath(args.preview), f"frame{f:03d}.png")
         bpy.ops.render.render(write_still=True)

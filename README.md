@@ -2,7 +2,7 @@
 
 A one-page CV where scrolling moves a camera around a 3D head. Each sticker on the head is a stop in the timeline, followed by research projects, publications, awards and skills.
 
-The head is a neutral placeholder, to be replaced later. See [character/README.md](character/README.md).
+The head is a stylised 3D portrait of Martim, built with Blender scripts. See [character/README.md](character/README.md).
 
 It is a static site: no server, no database, no paid services.
 
@@ -55,7 +55,7 @@ GitHub builds the site for you, so this works even if `npm` doesn't run on your 
    git push -u origin main
    ```
 
-4. On GitHub, open **Settings > Pages** and set **Source** to **GitHub Actions**.
+4. On GitHub, open your **repository** (not your profile), then its own **Settings** tab, in the row with Code, Issues and Pull requests. Choose **Pages** on the left and set **Source** to **GitHub Actions**. (If you only see "Add a domain", you are in your account settings.)
 5. Open the **Actions** tab, choose **Deploy to GitHub Pages** and click **Run workflow**. (The run from step 3 fails if Pages wasn't switched on yet. That is fine.)
 
 After a minute or two the site is live. From then on, every push to `main` updates it.

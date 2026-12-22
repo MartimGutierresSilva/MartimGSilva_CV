@@ -4,6 +4,7 @@ import { useGLTF } from '@react-three/drei'
 import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import Env from './Env'
+import { createSway } from './sway'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 
 useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
@@ -123,14 +124,16 @@ function Man2({
   const rotationY = 0
 
   // mobilePullback: on mobile, move the camera away from the focus point by this factor (1 = unchanged)
-  // mobileTimelineShift: on mobile, sideways camera shift during the timeline, as a share of the distance (+ = left, 0 = off)
+  // stickerRoom: on desktop, half the width a sticker needs beside the timeline text, as a share of the window height
+  // mobileTimelineLift: on mobile, how far the sticker moves up during the timeline, as a share of the distance (0 = off)
   const cam = {
     damping: 0.1,
     dwell: 0.35,
     parallax: 4,
     parallaxEase: 0.1,
     mobilePullback: 1.2,
-    mobileTimelineShift: 0.12,
+    stickerRoom: 0.2,
+    mobileTimelineLift: 0.13,
   }
 
   const eye = {
@@ -138,12 +141,12 @@ function Man2({
     gain: 3,
     maxYaw: 15,
     maxPitch: 8,
-    limitYaw: 18, // hard stops, so the iris never rolls out of the eyelids in close-ups
-    limitPitch: 7,
+    limitYaw: 24, // hard stops, so the iris never rolls out of the eyelids in close-ups
+    limitPitch: 10,
     invertX: false,
     invertY: false,
     smooth: 0.44,
-    crossEye: 16,
+    crossEye: 0, // degrees the eyes turn inwards when the cursor is close (0 = always parallel)
     crossRadius: 0.25,
   }
 
@@ -161,15 +164,20 @@ function Man2({
     clone.traverse((o: any) => {
       if (o.isMesh) {
         // Stickers are transparent quads: their shadow would be a rectangle, not the logo's outline
-        o.castShadow = !o.name.startsWith('sticker')
+        // Fine hairs (beard, brows, lashes) would only cast speckles, and the film over the eyes is a painted shadow
+        o.castShadow = !/^(sticker|beard|brows|lash|lid)/.test(o.name)
         o.receiveShadow = true
+        // Slightly off-white, so bloom doesn't wash out the logos
+        if (o.name.startsWith('sticker')) o.material.color.setScalar(0.8)
       }
       if (o.isCamera) glbCam = o
       // Hero anchor: accepts focus-start or focus-0
       if (o.name === 'focus-start' || o.name === 'focus-0') startPoint = o
       if (o.name === 'focus-works') focusNode = o
       if (POINTS.includes(o.name)) pmap[o.name] = o
-      if (/eye/i.test(o.name)) {
+      // three.js loads an eye with several materials as a group whose children repeat its name. Only the
+      // outermost object may turn: rotating the children as well makes the two eyes drift apart.
+      if (/eye/i.test(o.name) && !/eye/i.test(o.parent?.name ?? '')) {
         // Smooth shading: recompute vertex normals and turn flatShading off
         if (o.isMesh) {
           o.geometry.computeVertexNormals()
@@ -223,6 +231,9 @@ function Man2({
       },
     }
   }, [scene])
+
+  // The T-shirt and the hair trail behind when the head turns (settings in sway.ts)
+  const sway = useMemo(() => createSway(model), [model])
 
   // Total camera frames, read from the CameraAction clip (fallback: longest clip, then a default).
   // The works section uses frames [RESUME_FRAMES, totalFrames], however long that is.
@@ -445,20 +456,29 @@ function Man2({
       tmpVec.current.add(focusRef.current)
       camera.position.copy(tmpVec.current)
       camera.quaternion.multiplyQuaternions(paraQuat.current, camQuat.current)
-      // Mobile timeline: shift the camera left so the subject clears the full-width text.
+      // Timeline: the sticker sits in the middle of the screen, unless the text needs the room.
       // Fades in after the hero (s: -0.8 -> 0.3) and out with smoothOff in the works section.
-      if (isMobile.current && cam.mobileTimelineShift !== 0) {
-        const tlWeight = THREE.MathUtils.smoothstep(s, -0.8, 0.3) * (1 - smoothOff)
-        if (tlWeight > 0) {
-          // translateX is along local +X (screen right); negative moves the camera left
-          const dist = camera.position.distanceTo(focusRef.current)
-          camera.translateX(-dist * cam.mobileTimelineShift * tlWeight)
+      const tlWeight = THREE.MathUtils.smoothstep(s, -0.8, 0.3) * (1 - smoothOff)
+      if (tlWeight > 0) {
+        const dist = camera.position.distanceTo(focusRef.current)
+        if (isMobile.current) {
+          // Lower the camera, so the sticker shows above the full-width text
+          camera.translateY(-dist * cam.mobileTimelineLift * tlWeight)
+        } else {
+          // Narrow windows: move the camera right, so the sticker stays left of the text (.timeline in styles.css)
+          const { innerWidth: w, innerHeight: h } = window
+          const textLeft = w * 0.96 - Math.min(480, w * 0.9)
+          const overlap = Math.max(0, w / 2 + cam.stickerRoom * h - textLeft)
+          const worldPerPixel = (2 * dist * Math.tan(THREE.MathUtils.degToRad(glbCam.fov / 2))) / h
+          camera.translateX(overlap * worldPerPixel * tlWeight)
         }
       }
       if (camera.fov !== glbCam.fov) {
         camera.fov = glbCam.fov
         camera.updateProjectionMatrix()
       }
+      camera.getWorldDirection(tmpVec.current)
+      sway(Math.atan2(-tmpVec.current.x, -tmpVec.current.z), isMobile.current ? 0 : smouse.current.x, dt)
     }
 
     // 4) Eyes follow the cursor (projected with the active camera); skipped on mobile / touch

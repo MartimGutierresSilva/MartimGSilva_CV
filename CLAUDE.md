@@ -7,7 +7,7 @@ A one-page CV: a fixed 3D scene behind scrollable HTML. React 18, TypeScript, Re
 ## Layout
 
 - `web/`: the app. Run npm commands here. Paths below are relative to it.
-- `character/`: Blender scripts and stickers that produce `web/public/models/me.glb`. See `character/README.md`. The current head is a neutral CC0 placeholder that Martim will replace. Don't describe it as his likeness.
+- `character/`: Blender scripts and stickers that produce `web/public/models/me.glb`. See `character/README.md`. The head is a stylised likeness of Martim: `face.py` reshapes a CC0 base mesh, paints it and grows hair and beard, `body.py` makes the neck and T-shirt, `build_character.py` does the rest. The style reference is about.senbuzy.com: cartoon proportions with realistic hair, cloth and skin. Follow the style only; Sen's model must not be copied.
 - `serve.mjs`, `preview.cmd`: local preview of `web/dist` without npm.
 
 ## Commands
@@ -24,7 +24,9 @@ There are no tests. After a change, run typecheck and lint, then look at the pag
 ## How it fits together
 
 - `src/App.tsx`: canvas, overlays and page order (hero, `Resume`, `Works`, `Footer`).
-- `src/scene/Scene.tsx`: loads `me.glb` and scrubs its `CameraAction` clip with the scroll position. Also handles focus, depth of field and eyes that follow the cursor. Its settings are constants at the top of each component.
+- `src/scene/Scene.tsx`: loads `me.glb` and scrubs its `CameraAction` clip with the scroll position. Also handles focus, depth of field and eyes that follow the cursor. Rotate only the outermost `eye` object, or the eyes drift apart. Its settings are constants at the top of each component.
+- `src/scene/sway.ts`: makes the T-shirt and the hair trail behind when the camera swings around the head, and react to the cursor. Damped springs drive vertex shaders on the `shirt`, `collar` and `hair` meshes, with the settings in `SHIRT` and `HAIR`. Off with reduced motion. The hair shader reads the texture coordinate: v is highest at the root of a tuft and lowest at its tip.
+- At the timeline stops the sticker sits in the middle of the screen. `Scene.tsx` moves it left on narrow windows using the width and margin of `.timeline` in `styles.css`, so change both together.
 - `src/data/`: all content. `focusPoints.ts` lists the camera stops, and `resume.ts` must have one entry per stop (enforced by its type).
 - Hooks between the HTML and the scene: `Scene.tsx` looks up `[data-point="focus-N"]` (timeline entries) and `.wk-gallery` (work section). Don't rename them.
 - `me.glb` needs: a camera with a clip named `CameraAction` at 24 fps (frame 0 is the hero, frame 50k is stop k, the last frame is the work section), empties `focus-0` to `focus-5`, optionally `focus-works`, and eye meshes with `eye` in their names.
@@ -35,7 +37,7 @@ There are no tests. After a change, run typecheck and lint, then look at the pag
 ## Rules
 
 - Every claim on the page must come from Martim's CV. Don't add metrics, partners or hospital names.
-- Never add a phone number, and never commit the CV PDF.
+- Never add a phone number, and never commit the CV PDF or Martim's photos (both are gitignored).
 - Use the logos unmodified, on white.
 - Keep `LICENSE`, `NOTICE` and the footer credit to Sen Zheng.
 
