@@ -1,6 +1,11 @@
 # Martim Gutierres Silva: 3D CV website
 
-A one-page CV where scrolling moves a camera around a 3D head. Each sticker on the head is a stop in the timeline, followed by research projects, publications, awards and skills.
+A CV with two versions on one page. The first screen shows both side by side, and a switch at the top moves between them.
+
+- **Professional** (`#professional`): a plain CV with a photo, logos and text.
+- **Interactive** (`#interactive`): scrolling moves a camera around a 3D head. Each sticker on the head is a stop in the timeline, followed by research projects, publications, awards and skills.
+
+Add `#professional` or `#interactive` to the site's address to link straight to one version.
 
 The head is a stylised 3D portrait of Martim, built with Blender scripts. See [character/README.md](character/README.md).
 
@@ -14,13 +19,16 @@ It only needs Node.js. On Mac or Linux, run `node serve.mjs`.
 
 ## Change the content
 
+Both versions read the same files, so a change shows up in both.
+
 | What | File |
 | --- | --- |
-| Name, intro, small print in the corners, contact links | `web/src/data/profile.ts` |
-| Timeline (education and jobs) | `web/src/data/resume.ts` |
+| Name, intro, photo, small print in the corners, contact links | `web/src/data/profile.ts` |
+| Timeline (education and jobs) and teaching | `web/src/data/resume.ts` |
 | Research, publications, awards, skills | `web/src/data/works.ts` |
 | Detail page of a research project | `web/src/content/works/<slug>.md` |
-| Logos | `web/public/images/` |
+| Logos and the photo (`martim.jpg`) | `web/public/images/` |
+| Text on the first screen | `web/src/ui/Chooser.tsx` |
 | Card pictures | `web/public/works/covers/` |
 | Page title and search description | `web/index.html` |
 | 3D head, stickers and camera path | [character/README.md](character/README.md) |

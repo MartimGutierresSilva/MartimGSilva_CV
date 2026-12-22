@@ -271,12 +271,14 @@ function Man2({
   const smouse = useRef({ x: 0, y: 0 })
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
-      mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1
-      mouse.current.y = -((e.clientY / window.innerHeight) * 2 - 1)
+      // Relative to the canvas, which is off-centre on the first screen
+      const rect = get().gl.domElement.getBoundingClientRect()
+      mouse.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
+      mouse.current.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1)
     }
     window.addEventListener('mousemove', onMove)
     return () => window.removeEventListener('mousemove', onMove)
-  }, [])
+  }, [get])
 
   // Mobile / touch has no cursor to follow: leave the eyes looking straight ahead.
   // Coarse pointer or a narrow viewport (<= 640px, same breakpoint as the CSS).

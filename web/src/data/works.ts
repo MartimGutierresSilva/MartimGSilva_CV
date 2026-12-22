@@ -1,4 +1,6 @@
-// The "Work" section: four cards, each with a list of rows.
+import { TEACHING } from './resume'
+
+// The "Work" section: four cards, each with a list of rows. The professional version shows the same rows.
 //
 // A row opens a detail page when `slug` matches src/content/works/<slug>.md,
 // links out when it only has `link`, and is plain text otherwise.
@@ -35,6 +37,10 @@ export interface WorkSection {
 }
 
 export const WORKS_TITLE = 'Work'
+// The professional version lists this group under Education.
+export const EDUCATION_HEADING = 'Education & certificates'
+// ... and shows this one as entries with logos, straight from TEACHING.
+export const TEACHING_HEADING = 'Teaching'
 
 export const SECTIONS: WorkSection[] = [
   {
@@ -91,7 +97,7 @@ export const SECTIONS: WorkSection[] = [
         meta: '2026',
       },
       {
-        name: 'Fast Non-Invasive Cardiovascular Risk Assessment via ECG Analysis using Machine Learning',
+        name: 'Fast & Non-Invasive Cardiovascular Risk Assessment via ECG Analysis using Machine Learning',
         note: 'RECPAD, pp. 23–24',
         meta: '2025',
         link: 'https://aprp.pt/en/recpad-publications/',
@@ -126,8 +132,8 @@ export const SECTIONS: WorkSection[] = [
   {
     id: 'awards',
     no: '03',
-    title: 'Awards & talks',
-    tagline: 'Prizes, funding, invited talks and teaching',
+    title: 'Awards & teaching',
+    tagline: 'Prizes, funding, conference talks, lectures and supervision',
     cover: 'awards.jpg',
     compact: true,
     groups: [
@@ -154,20 +160,25 @@ export const SECTIONS: WorkSection[] = [
         ],
       },
       {
-        heading: 'Talks & teaching',
+        heading: 'Conference talks',
         items: [
           {
-            name: 'Invited speaker, RECPAD',
+            name: 'RECPAD',
             note: 'Portuguese Conference on Pattern Recognition',
             meta: '2025',
           },
           {
-            name: 'Invited speaker, IOCBE',
+            name: 'IOCBE',
             note: 'International Online Conference on Bioengineering',
             meta: '2024',
           },
-          { name: 'Invited lecturer, machine learning', note: 'Undergraduate teaching, CBQF' },
         ],
+      },
+      {
+        heading: TEACHING_HEADING,
+        items: TEACHING.flatMap(({ place, points = [] }) =>
+          points.map((point) => ({ name: point.replace(/\.$/, ''), note: place })),
+        ),
       },
     ],
   },
@@ -186,8 +197,11 @@ export const SECTIONS: WorkSection[] = [
           'Deep Learning',
           'Representation Learning',
           'Multimodal Models',
-          'Geometric Deep Learning / GNNs',
+          'Foundation Models',
+          'Causality',
+          'Agentic AI',
           'Generative AI',
+          'Geometric Deep Learning / GNNs',
           'Distributed / Federated Learning',
         ],
       },
@@ -199,7 +213,7 @@ export const SECTIONS: WorkSection[] = [
         ],
       },
       {
-        heading: 'Education & certificates',
+        heading: EDUCATION_HEADING,
         items: [
           {
             name: 'Machine Learning in Production',
@@ -207,9 +221,13 @@ export const SECTIONS: WorkSection[] = [
             meta: '2025',
           },
           {
+            name: 'Explainable Deep Learning Models for Healthcare',
+            note: 'University of Glasgow, Coursera',
+          },
+          {
             name: 'Postgraduate Certificate in Data Science and Bio-Data Analytics',
-            note: 'Universidade Católica Portuguesa, in progress',
-            meta: 'Since 2024',
+            note: 'Universidade Católica Portuguesa, 6-month programme',
+            meta: '2024 – 2025',
           },
           { name: 'High school', note: 'Grade 18.6/20', meta: '2017 – 2020' },
         ],

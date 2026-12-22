@@ -5,7 +5,11 @@ export const PROFILE = {
   role: 'AI Researcher',
   heroTitle: 'About Martim',
   intro:
-    'I’m Martim Gutierres Silva, an AI researcher at Fraunhofer Portugal. I build multimodal and federated machine learning models for healthcare, including work implemented in Portuguese hospitals.',
+    'I’m Martim Gutierres Silva, an AI researcher at Fraunhofer Portugal. I specialize in multimodality, foundation models, causality and agentic AI, with a deep interest in healthcare applications.',
+  // Opening paragraph of the professional version.
+  summary:
+    'I am an AI researcher at Fraunhofer Portugal with 7 years of experience in fundamental and applied AI research and 7 published papers. I specialize in multimodality, foundation models, causality and agentic AI, with a deep interest in healthcare applications. My work has won best thesis and best paper awards. I lecture two AI courses at FEUP, supervise three master’s students, and was a visiting researcher at the University of Oxford in summer 2026.',
+  photo: 'images/martim.jpg',
   // Small print in the corners of the hero frame.
   corners: {
     topRight: 'CV — 2026',

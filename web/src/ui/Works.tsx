@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type FocusEvent, type Ref } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
-import ReactMarkdown, { type Components } from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import rehypeRaw from 'rehype-raw'
 import { SECTIONS, WORKS_TITLE, type WorkItem, type WorkSection } from '../data/works'
 import { getWorkDoc, type WorkDoc } from '../data/workDocs'
+import Markdown from './Markdown'
 
 const EASE = [0.22, 1, 0.36, 1]
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
@@ -131,15 +129,6 @@ function SectionCard({
   )
 }
 
-// Links inside a detail page leave the site, so open them in a new tab.
-const mdComponents: Components = {
-  a: ({ href, children }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  ),
-}
-
 // Full-screen detail page, rendered next to #root so the page behind can be made inert.
 function WorkDetail({ open: { item, doc }, onClose }: { open: OpenDoc; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -152,11 +141,13 @@ function WorkDetail({ open: { item, doc }, onClose }: { open: OpenDoc; onClose: 
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
 
     window.addEventListener('keydown', onKey)
+    window.addEventListener('hashchange', onClose) // back button: the other version opens
     document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
     if (root) root.inert = true
     return () => {
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('hashchange', onClose)
       document.body.style.overflow = prevOverflow
       if (root) root.inert = false
       opener?.focus({ preventScroll: true })
@@ -211,13 +202,7 @@ function WorkDetail({ open: { item, doc }, onClose }: { open: OpenDoc; onClose: 
           </header>
 
           <div className="wk-md">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeRaw]}
-              components={mdComponents}
-            >
-              {doc.body}
-            </ReactMarkdown>
+            <Markdown>{doc.body}</Markdown>
           </div>
 
           {doc.link && (
@@ -249,7 +234,7 @@ export default function Works({ innerRef }: { innerRef: Ref<HTMLElement> }) {
     offset: ['start start', 'end end'],
   })
   const [scrollRange, setScrollRange] = useState(0)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = trackRef.current
     if (!el) return
     const measure = () => setScrollRange(Math.max(0, el.scrollWidth - window.innerWidth))

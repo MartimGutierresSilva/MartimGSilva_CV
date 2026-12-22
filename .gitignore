@@ -6,8 +6,9 @@ dist/
 *.log
 *.local
 
-# Private: the PDF CV has a phone number on it
+# Private: the CV has a phone number in it (PDF and LaTeX files)
 *.pdf
+/CV_Martim*
 
 # Blender backups
 *.blend[0-9]*

@@ -684,6 +684,9 @@ ol {
   font-size: 13px;
   line-height: 1.35;
 }
+.wk-sub .wk-line-meta {
+  max-width: 62%; /* short names on the left, so notes fit on one line */
+}
 .wk-line-note {
   color: var(--muted);
 }
@@ -696,7 +699,7 @@ ol {
 }
 
 .wk-sub + .wk-sub {
-  margin-top: clamp(14px, 2.8vh, 32px);
+  margin-top: clamp(12px, 2.2vh, 32px);
 }
 .wk-sub-head {
   font-size: 12px;
@@ -1134,7 +1137,8 @@ ol {
   .wk-line-name {
     font-size: 16px;
   }
-  .wk-line-meta {
+  .wk-line-meta,
+  .wk-sub .wk-line-meta {
     max-width: 100%;
     text-align: left;
   }

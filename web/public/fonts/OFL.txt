@@ -9,6 +9,12 @@ Copyright (c) 2015, Christian Thalmann and the Cormorant Project Authors (github
 chiron-goround-latin.woff2 (Chiron GoRound TC, latin subset)
 Copyright 2025 The Chiron GoRound TC Project Authors (https://github.com/chiron-fonts/chiron-go-round-tc)
 
+source-sans-latin.woff2 (Source Sans 3, latin subset)
+Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.
+
+source-serif-600.woff2 (Source Serif 4, latin subset)
+Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL

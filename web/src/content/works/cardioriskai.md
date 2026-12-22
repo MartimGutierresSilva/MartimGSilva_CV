@@ -10,5 +10,5 @@ My research proposal identified a gap in the literature, and led to academic awa
 
 ### Related papers
 
-- [Fast Non-Invasive Cardiovascular Risk Assessment via ECG Analysis using Machine Learning](https://aprp.pt/en/recpad-publications/). *RECPAD*, 2025.
+- [Fast & Non-Invasive Cardiovascular Risk Assessment via ECG Analysis using Machine Learning](https://aprp.pt/en/recpad-publications/). *RECPAD*, 2025.
 - [CardioRiskAI: A Clinical Application using AI to Analyze ECG for Cardiovascular Risk Assessment](https://hdl.handle.net/10400.14/57147). *European Journal of Heart Failure*, 2025.
