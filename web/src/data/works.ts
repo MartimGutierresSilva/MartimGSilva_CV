@@ -135,7 +135,7 @@ export const SECTIONS: WorkSection[] = [
         heading: 'Awards',
         items: [
           { name: 'Start-up funding', note: 'Hong Kong Techathon', meta: '2025' },
-          { name: 'Top 4 conference paper', note: 'RECPAD', meta: '2025' },
+          { name: 'Best Paper Award', note: 'RECPAD', meta: '2025' },
           {
             name: 'National project contest, winner',
             note: 'Fraunhofer AICOS Portugal Challenge',

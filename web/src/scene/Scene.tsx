@@ -132,8 +132,8 @@ function Man2({
     dwell: 0.35,
     parallax: 4,
     parallaxEase: 0.1,
-    mobilePullback: 1.2,
-    stickerRoom: 0.2,
+    mobilePullback: 1.4,
+    stickerRoom: 0.34,
     mobileTimelineLift: 0.13,
   }
 

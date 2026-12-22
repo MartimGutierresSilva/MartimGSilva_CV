@@ -37,6 +37,10 @@ STICKERS = {
     "08-eye": ("08-eye.svg", 24, None),
     "09-trophy": ("09-trophy.svg", 30, None),
     "10-iheartai": ("10-iheartai.svg", 40, None),
+    "11-oxford": ("oxford.png", 30, None),
+    "12-best-paper": ("12-best-paper.svg", 30, None),
+    "13-national-winner": ("13-national-winner.svg", 30, None),
+    "14-experience": ("14-experience.svg", 24, None),
 }
 
 

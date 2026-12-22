@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1040" stroke-linejoin="round" stroke-linecap="round">
+<g fill="none"><path d="M260 150 H120 C105 320 180 430 340 440 M740 150 H880 C895 320 820 430 660 440" stroke="#1d1b3a" stroke-width="112"/><path d="M260 150 H120 C105 320 180 430 340 440 M740 150 H880 C895 320 820 430 660 440" stroke="#f29f05" stroke-width="48"/></g>
+<path d="M430 560 H570 L595 720 H405Z" fill="#f29f05" stroke="#1d1b3a" stroke-width="34"/><path d="M230 55 H770 C780 350 700 600 500 600 C300 600 220 350 230 55Z" fill="#ffd23f" stroke="#1d1b3a" stroke-width="36"/><path d="M296 125 C298 255 320 370 372 445" fill="none" stroke="#fff3b8" stroke-width="32"/>
+<circle cx="510" cy="305" r="165" fill="#fffaf0" stroke="#1d1b3a" stroke-width="28"/><path d="M510 140 A165 165 0 0 0 510 470Z" fill="#0a7d3e"/><path d="M510 140 A165 165 0 0 1 510 470Z" fill="#e0262f"/><circle cx="510" cy="305" r="165" fill="none" stroke="#1d1b3a" stroke-width="28"/>
+<path d="M455 250 L530 200 V415 M455 415 H600" fill="none" stroke="#1d1b3a" stroke-width="82"/><path d="M455 250 L530 200 V415 M455 415 H600" fill="none" stroke="#fff" stroke-width="46"/>
+<g transform="rotate(3 500 760)"><rect x="70" y="640" width="860" height="200" rx="26" fill="#ff4b55" stroke="#1d1b3a" stroke-width="34"/>
+<text x="500" y="784" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="126" fill="#fff" stroke="#1d1b3a" stroke-width="20" paint-order="stroke" textLength="770" lengthAdjust="spacingAndGlyphs">WINNER</text>
+</g>
+<rect x="60" y="850" width="880" height="160" rx="24" fill="#fffaf0" stroke="#1d1b3a" stroke-width="30"/>
+<text x="500" y="918" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="62" fill="#1d1b3a" textLength="800" lengthAdjust="spacingAndGlyphs">NATIONAL RESEARCH</text>
+<text x="500" y="984" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="62" fill="#1d1b3a" textLength="760" lengthAdjust="spacingAndGlyphs">PROJECT CONTEST</text>
+</svg>

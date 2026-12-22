@@ -446,6 +446,11 @@ ol {
   background: #fff;
   border-radius: 14px;
 }
+/* For the best-known places. */
+.tl-logo-chip.is-large {
+  height: 116px;
+  padding: 0 22px;
+}
 .tl-logo-chip img {
   display: block;
   width: auto;

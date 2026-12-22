@@ -6,7 +6,7 @@
 The bust starts from Blender Studio's CC0 "Human Base Meshes"; face.py turns it into the likeness.
 Names the website relies on (see web/src/scene/Scene.tsx):
   CameraAction        camera clip, 24 fps: frame 0 = hero, 50*k = timeline stop k, last = works
-  focus-0..5, focus-works   empties the depth of field focuses on
+  focus-0..6, focus-works   empties the depth of field focuses on
   eye_L / eye_R       follow the cursor (nothing else may have "eye" in its name)
 """
 import argparse, glob, math, os, sys
@@ -31,19 +31,27 @@ SHIRT, SHIRT_WORN = "#161d29", "#46536a"      # cotton colour in the folds and o
 
 # Stickers: file prefix -> (across, up, size, roll in degrees). across/up are positions on the
 # front of the face in model units (0,0 = middle of the chin line); size = longest side.
-# 01..05 are the timeline stops, in order; the rest are decoration.
+# Fraunhofer (05) and Oxford (11) are the best known, so they get the most visible spots and the
+# largest sizes. Keep wide logos off the nose: they fold over it and can't be read.
+# Stickers that aren't in STOPS are decoration: the camera doesn't stop at them.
 STICKERS = {
-    "01": (0.158, 0.318, 0.095, -6),
-    "02": (0.140, 0.226, 0.106, 10),
-    "03": (-0.158, 0.320, 0.090, 7),
-    "04": (-0.135, 0.226, 0.078, -10),
-    "05": (0.000, 0.390, 0.126, -2),
+    "01": (-0.110, 0.320, 0.070, 6),
+    "02": (0.138, 0.212, 0.088, 8),
+    "03": (-0.194, 0.292, 0.064, 9),
+    "04": (-0.128, 0.238, 0.070, -8),
+    "05": (0.000, 0.568, 0.225, 0),
+    "11": (0.136, 0.312, 0.122, -4),
+    "12": (0.001, 0.470, 0.054, 4),
+    "13": (0.212, 0.326, 0.057, 5),
+    "14": (-0.182, 0.372, 0.060, -5),
 }
+STOPS = ("01", "02", "03", "04", "05", "11")     # the timeline stops, in order
 SKIN_LEVEL = 1          # subdivision of the skin
 STICKER_STIFFNESS = 260 # higher = stickers bridge folds more
 FOV_V = 22.9            # vertical field of view, degrees
 HERO = dict(target=(0, 0.335), dist=4.5)      # target = (across, up)
-STOP_DIST = 0.80        # camera distance at the timeline stops
+STOP_DIST = 0.80        # camera distance at the timeline stops; larger for stickers that would exceed STOP_FILL
+STOP_FILL = (0.50, 0.33)    # largest width and height of a sticker at its stop, as shares of the window height
 PULL_BACK = 0.70        # how far the camera backs off between two stops, so each arrival is a zoom
 STOP_YAW = 0.85         # 0 = always frontal, 1 = face the sticker straight on
 FPS, PER_STOP, WORKS_FRAMES = 24, 50, 100
@@ -232,7 +240,7 @@ for side, tag in ((1, "L"), (-1, "R")):
 
 # 2. Stickers -----------------------------------------------------------------
 files = {os.path.basename(f)[:2]: f for f in sorted(glob.glob(os.path.join(HERE, "stickers", "*.png")))}
-missing = [k for k in ("01", "02", "03", "04", "05") if k not in files]
+missing = [k for k in STOPS if k not in files]
 if missing:
     sys.exit(f"missing timeline stickers: {missing}")
 anchors, patches = {}, []
@@ -269,12 +277,6 @@ for key, (across, up, size, roll) in STICKERS.items():
         e = np.pad(sheet, 1, mode="reflect", reflect_type="odd")
         wx, wy = 1 / cell[0] ** 2, 1 / cell[1] ** 2
         sheet = np.maximum(H, (wx * (e[1:-1, :-2] + e[1:-1, 2:]) + wy * (e[:-2, 1:-1] + e[2:, 1:-1])) / (2 * (wx + wy)))
-    if key == "05":     # across the nose: an arch like a plaster instead of a sharp fold
-        u = np.linspace(-1, 1, n + 1)
-        peak = sheet[:, n // 2 - 2:n // 2 + 3].max(1)[:, None]
-        edge = (sheet[:, :1] + sheet[:, -1:]) / 2
-        arch = peak + (edge - peak) * (0.93 * np.abs(u) ** 1.6)[None]
-        sheet = np.maximum(sheet, arch)
     me = bpy.data.meshes.new(f"sticker-{key}")
     verts, faces, uvs = [], [], []
     for j in range(n + 1):
@@ -300,7 +302,7 @@ for key, (across, up, size, roll) in STICKERS.items():
     me.materials.append(m)
     ob = link(bpy.data.objects.new(f"sticker-{key}", me))
     ob.location = loc
-    anchors[key] = (loc.copy(), nor.copy())
+    anchors[key] = (loc.copy(), nor.copy(), max(sx / STOP_FILL[0], sy / STOP_FILL[1]))
     patches.append((across, up, math.radians(roll), sx / 2 + 0.004, sy / 2 + 0.004))
 
 
@@ -320,7 +322,7 @@ for name, mesh in (("beard", face.grow_beard(body.data, rng, covered)), ("brows"
     link(bpy.data.objects.new(name, mesh))
 
 # 3. Focus anchors and scroll camera -------------------------------------------
-stops = [anchors[k] for k in ("01", "02", "03", "04", "05")]
+stops = [anchors[k] for k in STOPS]
 nose = hit(P(0, 0.36, 2), Vector((0, 1, 0)))[0]
 eyes_c = sum((o.location for o in eyes), Vector()) / 2
 
@@ -331,16 +333,17 @@ def empty(name, loc):
 
 
 empty("focus-0", eyes_c + Vector((0, -0.05, 0)))
-for i, (loc, _) in enumerate(stops, 1):
+for i, (loc, _, _) in enumerate(stops, 1):
     empty(f"focus-{i}", loc)
 empty("focus-works", nose)
 
 # A key = what is looked at, plus yaw / pitch / distance around it and a sideways shift.
 keys = [(0, dict(t=P(*HERO["target"]), yaw=0, pitch=0, d=HERO["dist"], s=0))]
-for i, (loc, nor) in enumerate(stops, 1):
+for i, (loc, nor, view) in enumerate(stops, 1):     # view = window height needed, in model units
     yaw = math.atan2(nor.x, -nor.y) * STOP_YAW
     pitch = math.asin(max(-1, min(1, nor.z))) * 0.45
-    keys.append((i * PER_STOP, dict(t=loc, yaw=yaw, pitch=pitch, d=STOP_DIST, s=0)))
+    d = max(STOP_DIST, view / 2 / math.tan(math.radians(FOV_V) / 2))
+    keys.append((i * PER_STOP, dict(t=loc, yaw=yaw, pitch=pitch, d=d, s=0)))
 end = len(stops) * PER_STOP + WORKS_FRAMES
 keys.append((end - WORKS_FRAMES // 2, dict(t=nose, yaw=0.25, pitch=0.02, d=2.4, s=0)))
 keys.append((end, dict(t=nose, yaw=-0.12, pitch=0.0, d=1.9, s=0)))

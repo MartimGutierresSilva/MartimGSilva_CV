@@ -27,7 +27,7 @@ It only needs Node.js. On Mac or Linux, run `node serve.mjs`.
 
 To add a link to a paper, give its row in `works.ts` a `link`. To give a row a detail page, add a `slug` and a markdown file with the same name.
 
-The timeline has five entries because the 3D file has five camera stops. Adding a sixth means rebuilding the 3D file too.
+The timeline has six entries because the 3D file has six camera stops. Adding a seventh means rebuilding the 3D file too.
 
 To see changes as you type:
 

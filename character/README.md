@@ -10,7 +10,7 @@ cursor, and the scroll camera. Scripts build all of it. No photo is used as a te
 | `build_character.py` | Builds the model: bust, stickers, focus points, camera path |
 | `face.py` | The likeness: face shape, skin, hair, beard, brows, eyes |
 | `body.py` | Neck and T-shirt. A cloth simulation makes the folds |
-| `stickers/*.png` | `01`-`05` are the timeline stops in order. `06`-`10` are spare and not on the face |
+| `stickers/*.png` | `01`-`05` and `11` are the timeline stops in order. `12`-`14` (awards, experience) only decorate the face. `06`-`10` are spare and not on the face |
 | `make_stickers.py` | Rebuilds the stickers from `stickers/src/` |
 | `make_covers.py` | Renders the four card covers in `web/public/works/covers/` |
 
@@ -50,8 +50,8 @@ Keep `--level medium`: the default level turns the whole scene black.
 | Neck, shoulders and T-shirt shape | Constants at the top of `body.py` |
 | Hairstyle | `HAIR_STYLE` in `face.py`: `chunky` (thick animated-film tufts, `grow_hair_chunky`) or `strands` (combed natural hair, `grow_hair_strands`) |
 | Eyebrows | `brow_centre` and `grow_brows` in `face.py` |
-| Sticker positions and sizes, T-shirt colour | Constants at the top of `build_character.py` |
-| Camera: first screen, how close it gets to a sticker, how far it backs off in between | `HERO`, `STOP_DIST` and `PULL_BACK` in `build_character.py` |
+| Sticker positions and sizes, order of the stops, T-shirt colour | Constants at the top of `build_character.py` (`STICKERS`, `STOPS`). Keep wide logos off the nose, where they fold |
+| Camera: first screen, how close it gets to a sticker, how far it backs off in between | `HERO`, `STOP_DIST`, `STOP_FILL` and `PULL_BACK` in `build_character.py` |
 | How much the T-shirt and hair move | `SHIRT` and `HAIR` in `web/src/scene/sway.ts` |
 | How far the eyes turn | `limitYaw` and `limitPitch` in `web/src/scene/Scene.tsx` |
 
@@ -63,7 +63,7 @@ already ignored by git.
 | Name | Purpose |
 | --- | --- |
 | `CameraAction` | Camera clip at 24 fps: frame 0 is the first screen, frame 50 x k is timeline stop k, the last frame is the work section |
-| `focus-0` to `focus-5`, `focus-works` | Empties that depth of field focuses on |
+| `focus-0` to `focus-6`, `focus-works` | Empties that depth of field focuses on |
 | `eye_L`, `eye_R` | Eyeballs that follow the cursor. No other object may have "eye" in its name |
 | `shirt`, `collar`, `hair` | Bent by `web/src/scene/sway.ts` so they trail behind when the head turns |
 | `sticker-*` | Stickers. They receive shadows but do not cast them |

@@ -7,7 +7,7 @@
 //   frame 0       hero shot (`focus-0`, or the older name `focus-start`)
 //   frame 50 * k  timeline stop k (k = 1..M, i.e. FOCUS_POINTS[k - 1])
 //   last frame    work section (`focus-works`; falls back to the last timeline stop)
-export const FOCUS_POINTS = ['focus-1', 'focus-2', 'focus-3', 'focus-4', 'focus-5'] as const
+export const FOCUS_POINTS = ['focus-1', 'focus-2', 'focus-3', 'focus-4', 'focus-5', 'focus-6'] as const
 
 export type FocusPoint = (typeof FOCUS_POINTS)[number]
 

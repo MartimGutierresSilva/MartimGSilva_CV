@@ -29,7 +29,7 @@ There are no tests. After a change, run typecheck and lint, then look at the pag
 - At the timeline stops the sticker sits in the middle of the screen. `Scene.tsx` moves it left on narrow windows using the width and margin of `.timeline` in `styles.css`, so change both together.
 - `src/data/`: all content. `focusPoints.ts` lists the camera stops, and `resume.ts` must have one entry per stop (enforced by its type).
 - Hooks between the HTML and the scene: `Scene.tsx` looks up `[data-point="focus-N"]` (timeline entries) and `.wk-gallery` (work section). Don't rename them.
-- `me.glb` needs: a camera with a clip named `CameraAction` at 24 fps (frame 0 is the hero, frame 50k is stop k, the last frame is the work section), empties `focus-0` to `focus-5`, optionally `focus-works`, and eye meshes with `eye` in their names.
+- `me.glb` needs: a camera with a clip named `CameraAction` at 24 fps (frame 0 is the hero, frame 50k is stop k, the last frame is the work section), empties `focus-0` to `focus-6`, optionally `focus-works`, and eye meshes with `eye` in their names.
 - The work section is pinned and slides sideways. CSS stacks it on phones, on windows under 600px tall and with reduced motion. On the pinned version the cards don't scroll, so check that long lists fit at 1366x640.
 - Detail pages render outside `#root`, which is made `inert` while one is open.
 - `vite.config.ts` adds a hash of `me.glb` to its address (`__MODEL_VERSION__`), so returning visitors get the new model after an update. Other files in `public/` keep a fixed address: browsers can show an old copy for up to 10 minutes after a deploy.
@@ -40,6 +40,7 @@ There are no tests. After a change, run typecheck and lint, then look at the pag
 - Every claim on the page must come from Martim's CV. Don't add metrics, partners or hospital names.
 - Never add a phone number, and never commit the CV PDF or Martim's photos (both are gitignored).
 - Use the logos unmodified, on white.
+- Fraunhofer and Oxford are the best-known names, so their logos stay the largest and most visible, on the face and in the timeline.
 - Keep `LICENSE`, `NOTICE` and the footer credit to Sen Zheng.
 
 ## Pinned dependency

@@ -17,7 +17,7 @@ function Logo({ logo }: { logo: NonNullable<ResumeEntry['logo']> }) {
   const [missing, setMissing] = useState(false)
   if (missing) return null
   return (
-    <motion.span className="tl-logo-chip" variants={itemV}>
+    <motion.span className={logo.large ? 'tl-logo-chip is-large' : 'tl-logo-chip'} variants={itemV}>
       <img
         src={logo.src}
         alt={`${logo.alt} logo`}
@@ -54,11 +54,13 @@ function Entry({ entry, point }: { entry: ResumeEntry; point: FocusPoint }) {
         <motion.div className="tl-role" variants={itemV}>
           {entry.role}
         </motion.div>
-        <motion.ul className="tl-points" variants={itemV}>
-          {entry.points.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </motion.ul>
+        {entry.points && (
+          <motion.ul className="tl-points" variants={itemV}>
+            {entry.points.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </motion.ul>
+        )}
       </div>
     </motion.li>
   )

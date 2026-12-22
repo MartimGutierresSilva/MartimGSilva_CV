@@ -6,15 +6,16 @@ export interface ResumeEntry {
   /** Full name behind an acronym, or the location. */
   placeNote?: string
   role: string
-  /** Shown on a white chip; `height` in px evens out wide and square logos. */
-  logo?: { src: string; alt: string; height: number }
-  points: string[]
+  /** Shown on a white chip; `height` in px evens out wide and square logos. `large` makes the chip bigger. */
+  logo?: { src: string; alt: string; height: number; large?: boolean }
+  points?: string[]
 }
 
-const logo = (file: string, alt: string, height: number) => ({
+const logo = (file: string, alt: string, height: number, large = false) => ({
   src: `${import.meta.env.BASE_URL}images/${file}`,
   alt,
   height,
+  large,
 })
 
 // One entry per camera stop, oldest first. Adding or removing an entry means changing
@@ -64,11 +65,18 @@ export const RESUME: Record<FocusPoint, ResumeEntry> = {
     period: 'Sep 2024 – Present',
     place: 'Fraunhofer Portugal',
     role: 'AI Researcher',
-    logo: logo('fraunhofer.svg', 'Fraunhofer Portugal', 48),
+    logo: logo('fraunhofer.svg', 'Fraunhofer Portugal', 72, true),
     points: [
       'Building a multimodal ICU foundation model, to be implemented at a major Portuguese hospital.',
       'Set up a decentralized glaucoma model in a Portuguese hospital with image analysis, generative AI and federated learning.',
       'Developed a machine learning method that assesses cardiovascular risk from cardiac features.',
     ],
+  },
+  'focus-6': {
+    period: 'Summer 2026',
+    place: 'University of Oxford',
+    placeNote: 'MultiMeDIA Lab (Multimodal Medical Data Integration & Analysis)',
+    role: 'Visiting Researcher',
+    logo: logo('oxford.png', 'University of Oxford', 100, true),
   },
 }

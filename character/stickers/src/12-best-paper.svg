@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1040" stroke-linejoin="round" stroke-linecap="round">
+<g fill="#ff4b55" stroke="#1d1b3a" stroke-width="34"><path d="M330 560 L215 960 L345 925 L430 1015 L520 640Z"/><path d="M670 560 L785 960 L655 925 L570 1015 L480 640Z"/></g>
+<path d="M500 65 A71 71 0 0 1 630 95 A71 71 0 0 1 735 178 A71 71 0 0 1 792 298 A71 71 0 0 1 792 432 A71 71 0 0 1 735 552 A71 71 0 0 1 630 635 A71 71 0 0 1 500 665 A71 71 0 0 1 370 635 A71 71 0 0 1 265 552 A71 71 0 0 1 208 432 A71 71 0 0 1 208 298 A71 71 0 0 1 265 178 A71 71 0 0 1 370 95 A71 71 0 0 1 500 65Z" fill="#ffd23f" stroke="#1d1b3a" stroke-width="36"/>
+<circle cx="500" cy="365" r="248" fill="#fffaf0" stroke="#f29f05" stroke-width="26"/>
+<path d="M375 180 H555 L640 265 V560 H375Z" fill="#fff" stroke="#1d1b3a" stroke-width="28"/><path d="M555 180 V265 H640" fill="#bfe9e4" stroke="#1d1b3a" stroke-width="22"/>
+<polygon points="505,287 528,343 589,348 543,387 557,446 505,415 453,446 467,387 421,348 482,343" fill="#ff4b55" stroke="#1d1b3a" stroke-width="20"/><path d="M425 500 H590" stroke="#13b5a6" stroke-width="28"/>
+<g transform="rotate(-4 500 690)"><path d="M70 640 L15 735 L70 830 H190 V640Z M930 640 L985 735 L930 830 H810 V640Z" fill="#0b8277" stroke="#1d1b3a" stroke-width="28"/>
+<rect x="110" y="570" width="780" height="210" rx="26" fill="#13b5a6" stroke="#1d1b3a" stroke-width="34"/>
+<text x="500" y="722" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="132" fill="#fff" stroke="#1d1b3a" stroke-width="20" paint-order="stroke" textLength="700" lengthAdjust="spacingAndGlyphs">BEST PAPER</text>
+</g>
+<g transform="rotate(-4 500 860)"><rect x="235" y="800" width="530" height="118" rx="22" fill="#fffaf0" stroke="#1d1b3a" stroke-width="28"/>
+<text x="500" y="888" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="78" fill="#1d1b3a" textLength="450" lengthAdjust="spacingAndGlyphs">RECPAD 2025</text>
+</g></svg>
