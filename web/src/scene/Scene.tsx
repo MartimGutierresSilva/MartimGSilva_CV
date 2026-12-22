@@ -7,7 +7,8 @@ import Env from './Env'
 import { createSway } from './sway'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 
-useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
+const MODEL_URL = `${import.meta.env.BASE_URL}models/me.glb?v=${__MODEL_VERSION__}`
+useGLTF.preload(MODEL_URL)
 
 // Focus anchors (focus-* empties in the glb), in timeline order; the list lives in data/focusPoints.ts
 const POINTS = FOCUS_POINTS as readonly string[]
@@ -151,7 +152,7 @@ function Man2({
   }
 
   const get = useThree((s) => s.get)
-  const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/me.glb`)
+  const { scene, animations } = useGLTF(MODEL_URL)
 
   // Clone the model; collect the eyes, focus anchors, glb camera and per-anchor depth of field settings
   const { model, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {

@@ -32,6 +32,7 @@ There are no tests. After a change, run typecheck and lint, then look at the pag
 - `me.glb` needs: a camera with a clip named `CameraAction` at 24 fps (frame 0 is the hero, frame 50k is stop k, the last frame is the work section), empties `focus-0` to `focus-5`, optionally `focus-works`, and eye meshes with `eye` in their names.
 - The work section is pinned and slides sideways. CSS stacks it on phones, on windows under 600px tall and with reduced motion. On the pinned version the cards don't scroll, so check that long lists fit at 1366x640.
 - Detail pages render outside `#root`, which is made `inert` while one is open.
+- `vite.config.ts` adds a hash of `me.glb` to its address (`__MODEL_VERSION__`), so returning visitors get the new model after an update. Other files in `public/` keep a fixed address: browsers can show an old copy for up to 10 minutes after a deploy.
 - `base: './'` keeps asset paths relative. Prefix runtime paths to files in `public/` with `import.meta.env.BASE_URL`.
 
 ## Rules
